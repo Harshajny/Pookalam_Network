@@ -81,7 +81,7 @@ The original notebook is unchanged. A local CPU runner sits beside it so the sam
 The notebook reads `/kaggle/input/competitions/digit-recognizer/train.csv`. That file is Digit Recognizer `train.csv` (42,000 rows, `label` + `pixel0`…`pixel783`). There is no `data.csv` in this project. Datasets are not committed: GitHub blocks files over 100 MB, and the unpacked trees are too large for this branch.
 
 ```bash
-git clone --branch extension-to-pookalam-network-work https://github.com/vaibhavbarmy/extension-to-pookalam-network-work.git
+git clone --branch v2 https://github.com/vaibhavbarmy/extension-to-pookalam-network-work.git
 cd Pookalam_Network
 ./setup.sh
 .venv/bin/python run.py
