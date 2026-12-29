@@ -9,41 +9,10 @@ fi
 .venv/bin/pip install -r requirements-flowers.txt
 
 mkdir -p data output licenses assets/baseline_pookalam
-
-if [ ! -d data/flower_photos/daisy ]; then
-  if [ ! -f data/flower_photos.tgz ]; then
-    curl -L --fail --retry 3 -o data/flower_photos.tgz \
-      "https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz"
-  fi
-  tar -xzf data/flower_photos.tgz -C data
-fi
+./download-data.sh
 
 if [ -f data/flower_photos/LICENSE.txt ]; then
   cp data/flower_photos/LICENSE.txt licenses/flower_photos_LICENSE.txt
-fi
-
-KAGGLE_JSON="${HOME}/.kaggle/kaggle.json"
-if [ -f "$KAGGLE_JSON" ]; then
-  MODE=$(stat -f '%Lp' "$KAGGLE_JSON" 2>/dev/null || stat -c '%a' "$KAGGLE_JSON")
-  if [ "$MODE" = "600" ]; then
-    mkdir -p data/kaggle_flowers
-    if [ ! -d data/kaggle_flowers/train/daisy ]; then
-      .venv/bin/kaggle datasets download -d imsparsh/flowers-dataset -p data/kaggle_flowers
-      .venv/bin/python - <<'PY'
-import zipfile
-from pathlib import Path
-zip_path = Path("data/kaggle_flowers/flowers-dataset.zip")
-with zipfile.ZipFile(zip_path) as zf:
-    zf.extractall("data/kaggle_flowers")
-print("extracted", zip_path)
-PY
-    fi
-    echo "Kaggle imsparsh split ready under data/kaggle_flowers/"
-  else
-    echo "Skipping Kaggle: ~/.kaggle/kaggle.json exists but mode is $MODE (need 600)."
-  fi
-else
-  echo "Skipping Kaggle: ~/.kaggle/kaggle.json not found. See docs/KAGGLE.md."
 fi
 
 UA='PookalamNetwork/1.0 (layout-reference download; educational)'

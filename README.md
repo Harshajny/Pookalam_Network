@@ -78,14 +78,16 @@ NumPy (all network math, from scratch, no PyTorch/TensorFlow), Matplotlib (`Func
 
 The original notebook is unchanged. A local CPU runner sits beside it so the same 784→10→10 training GIF can be rebuilt off Kaggle.
 
-The notebook reads `/kaggle/input/competitions/digit-recognizer/train.csv`. That file is Digit Recognizer `train.csv` (42,000 rows, `label` + `pixel0`…`pixel783`). There is no `data.csv` in this project.
+The notebook reads `/kaggle/input/competitions/digit-recognizer/train.csv`. That file is Digit Recognizer `train.csv` (42,000 rows, `label` + `pixel0`…`pixel783`). There is no `data.csv` in this project. Datasets are not committed: GitHub blocks files over 100 MB, and the unpacked trees are too large for this branch.
 
 ```bash
+git clone --branch entension-of-pookalam-network-work https://github.com/vaibhavbarmy/Pookalam_Network.git
+cd Pookalam_Network
 ./setup.sh
 .venv/bin/python run.py
 ```
 
-`setup.sh` creates `.venv` (Python 3.12 if present, otherwise `python3`), installs NumPy/Pandas/Matplotlib/Pillow, and downloads `data/train.csv` if missing. `run.py` is the notebook pipeline with local paths. Output: `output/pookalam_training.gif`.
+`setup.sh` creates `.venv` (Python 3.12 if present, otherwise `python3`), installs NumPy/Pandas/Matplotlib/Pillow, then runs `./download-data.sh --public-only` to fetch `data/train.csv` if missing. `run.py` is the notebook pipeline with local paths. Output: `output/pookalam_training.gif`.
 
 Training is unseeded, same as the notebook, so the sample digit and accuracy curve change each run. Expect a few minutes on CPU.
 
@@ -107,29 +109,45 @@ Python 3.12 is the tested interpreter. The flower path needs a CPython that can 
 .venv/bin/python run_flowers.py
 ```
 
+To fetch data only:
+
+```bash
+./download-data.sh              # public files, plus Kaggle originals if ~/.kaggle/kaggle.json is mode 600
+./download-data.sh --public-only
+```
+
 `setup_flowers.sh`:
 
 1. Creates `.venv` via `./setup.sh` if needed
 2. Installs flower-path packages, including `numpy<2` so the pinned CPU `torch==2.2.2` wheel can run
-3. Downloads the public TensorFlow `flower_photos.tgz` archive (no login) and unpacks `data/flower_photos/`
+3. Runs `./download-data.sh` for public flower/Iris files and, when credentials exist, the Kaggle splits
 4. Copies CC BY 2.0 photographer credits to `licenses/flower_photos_LICENSE.txt`
-5. Downloads the Kaggle `imsparsh/flowers-dataset` split **only if** `~/.kaggle/kaggle.json` exists with mode `600`
-6. Downloads three freely licensed pookalam photos into `assets/baseline_pookalam/` as layout references
+5. Downloads any missing baseline pookalam reference photos
 
 Edit `config.yaml` to change the trio, seed, epoch caps, holdout fraction, or node-count range.
 
 ### Data
 
-| Source | Role | Login |
-|---|---|---|
-| TensorFlow `flower_photos.tgz` | Default labeled photos. Folders `roses` / `sunflowers` / `tulips` map to `rose` / `sunflower` / `tulip`. Same Flickr set as Kaggle imsparsh. | No |
-| Kaggle `imsparsh/flowers-dataset` | Optional labeled `train/` split when local Kaggle creds exist. `test/` is unlabeled and is **not** used for accuracy. | Yes, optional |
-| `sklearn.datasets.load_iris()` | Separate Iris baseline only. Fisher/sklearn values, not the Kaggle CSV copy with two known setosa errors. | No |
-| Wikimedia / PIB pookalam photos | Layout reference only. Species in those photos are unverified. | No |
+Datasets stay out of git. Download them with `./download-data.sh`. Source table and placement rules: `docs/DATA.md`.
 
-Holdout is a stratified 20% slice of the labeled trio photos. `config.yaml` also caps each class at 280 images so the CPU run stays practical.
+| Local path | Public / Kaggle | Origin | Role |
+|---|---|---|---|
+| `data/train.csv` | Public mirror of Kaggle Digit Recognizer | https://www.kaggle.com/competitions/digit-recognizer/data | MNIST runner |
+| `data/flower_photos/` | Public, no login | TensorFlow Flowers tarball; same Flickr set as imsparsh; CC BY 2.0 | Flower fallback |
+| `data/kaggle_flowers/` | Kaggle, login-gated | https://www.kaggle.com/datasets/imsparsh/flowers-dataset | Preferred flower split |
+| `data/iris/Iris.csv` | Public | UCI Iris, Kaggle-style columns; card https://www.kaggle.com/datasets/uciml/iris | Iris baseline |
+| `assets/baseline_pookalam/` | Public Wikimedia / PIB | layout reference only | Visual baseline |
 
-Kaggle credentials stay in `~/.kaggle/kaggle.json` with mode `600`. They are never copied into this repo. See `docs/KAGGLE.md`.
+Private Kaggle files need either:
+
+- `~/.kaggle/kaggle.json` with mode `600`, then `./download-data.sh`, or
+- a manual download from the Kaggle URLs above, placed at the paths in `docs/DATA.md`
+
+Never commit `kaggle.json`. Digit Recognizer also requires accepting the competition rules before the official Kaggle download works.
+
+If `data/kaggle_flowers/train/` is present, `run_flowers.py` trains on that labeled split. `test/` stays unlabeled and is not scored. Holdout is a stratified 20% slice of the labeled trio photos. `config.yaml` also caps each class at 280 images so the CPU run stays practical.
+
+See `docs/KAGGLE.md` for token setup and manual download steps.
 
 ### Image-derived traits
 

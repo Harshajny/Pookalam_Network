@@ -19,17 +19,18 @@ The pookalam visual is driven by **ensemble** outputs (stacked meta-model). No s
 - License: Creative Commons Attribution 2.0. Photographer credits live in the archive `LICENSE.txt` and are copied to `licenses/flower_photos_LICENSE.txt`.
 - If flower photos appear in GIF/still output, captions credit CC BY 2.0 and point at that license file.
 
-### Kaggle imsparsh split (optional)
+### Kaggle imsparsh split
 
 - Dataset: https://www.kaggle.com/datasets/imsparsh/flowers-dataset
-- Used only when `~/.kaggle/kaggle.json` exists **and** has mode `600`.
+- Not committed. Fetch with `./download-data.sh` after Kaggle credentials exist, or unpack a manual download into `data/kaggle_flowers/`.
+- If that folder is present, training uses it.
 - Credentials are never copied into this repo.
 - Kaggle `test/` images are unlabeled. Accuracy is reported on a **stratified holdout** carved from labeled train photos.
-- If credentials are missing or the download fails, the TensorFlow tarball is the training source. To add Kaggle later: create an API token on kaggle.com, save it as `~/.kaggle/kaggle.json`, `chmod 600 ~/.kaggle/kaggle.json`, then re-run `./setup_flowers.sh`.
+- If the Kaggle folder is missing, the TensorFlow photos are the training source. Token and manual steps: `docs/KAGGLE.md` and `docs/DATA.md`.
 
 ### Iris baseline (separate)
 
-- Fisher / Anderson Iris measurements via `sklearn.datasets.load_iris()`.
+- Fisher / Anderson Iris measurements from `data/iris/Iris.csv` after `./download-data.sh`, with `sklearn.datasets.load_iris()` as fallback.
 - This is a real 4-feature → hidden → 3-class run on **Iris**, not on daisy/dandelion/rose/sunflower/tulip.
 - There are **no** published sepal/petal tables for those five garden flowers in this project, and none are invented.
 

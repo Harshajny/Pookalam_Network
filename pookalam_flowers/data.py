@@ -49,7 +49,7 @@ def discover_labeled_source(cfg: dict) -> dict:
     tf_root = cfg["_root"] / cfg["paths"]["flower_photos_dir"]
     creds = kaggle_creds_status(cfg["kaggle"]["creds_path"])
 
-    kaggle_ok = creds["usable"] and all((kaggle_root / "train" / KAGGLE_FOLDER[c]).is_dir() for c in trio)
+    kaggle_ok = all((kaggle_root / "train" / KAGGLE_FOLDER[c]).is_dir() for c in trio)
     if kaggle_ok:
         mapping = {c: kaggle_root / "train" / KAGGLE_FOLDER[c] for c in trio}
         source = "kaggle_imsparsh_train"
@@ -58,8 +58,7 @@ def discover_labeled_source(cfg: dict) -> dict:
         source = "tensorflow_flower_photos"
     else:
         raise FileNotFoundError(
-            "Flower photos not found. Run ./setup_flowers.sh to download the TensorFlow tarball "
-            "and, if credentials exist, the Kaggle split."
+            "Flower photos not found. Clone should include data/; otherwise run ./setup_flowers.sh."
         )
     return {"source": source, "folders": mapping, "kaggle_creds": creds, "kaggle_root": kaggle_root}
 

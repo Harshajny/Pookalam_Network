@@ -9,11 +9,49 @@ from sklearn.preprocessing import StandardScaler
 
 from .mlp import NumpyMLP
 
+SPECIES = {
+    0: "Iris-setosa",
+    1: "Iris-versicolor",
+    2: "Iris-virginica",
+}
+SPECIES_TO_ID = {name: i for i, name in SPECIES.items()}
+SHORT_TO_ID = {"setosa": 0, "versicolor": 1, "virginica": 2}
+
+
+def _load_iris_table(cfg: dict):
+    csv_path = cfg["_root"] / "data" / "iris" / "Iris.csv"
+    if csv_path.is_file():
+        import pandas as pd
+
+        frame = pd.read_csv(csv_path)
+        X = frame[["SepalLengthCm", "SepalWidthCm", "PetalLengthCm", "PetalWidthCm"]].to_numpy(dtype=np.float64)
+        labels = []
+        for value in frame["Species"].astype(str):
+            key = value.replace("Iris-", "").strip().lower()
+            if value in SPECIES_TO_ID:
+                labels.append(SPECIES_TO_ID[value])
+            elif key in SHORT_TO_ID:
+                labels.append(SHORT_TO_ID[key])
+            else:
+                raise ValueError(f"unknown Iris species: {value}")
+        y = np.array(labels, dtype=int)
+        source = str(csv_path)
+        feature_names = ["sepal length (cm)", "sepal width (cm)", "petal length (cm)", "petal width (cm)"]
+        target_names = ["setosa", "versicolor", "virginica"]
+        return X, y, source, feature_names, target_names
+
+    iris = load_iris()
+    return (
+        iris.data.astype(np.float64),
+        iris.target.astype(int),
+        "sklearn.datasets.load_iris",
+        list(iris.feature_names),
+        list(iris.target_names),
+    )
+
 
 def run_iris_baseline(cfg: dict) -> dict:
-    iris = load_iris()
-    X = iris.data.astype(np.float64)
-    y = iris.target.astype(int)
+    X, y, source, feature_names, target_names = _load_iris_table(cfg)
     X_train, X_hold, y_train, y_hold = train_test_split(
         X,
         y,
@@ -36,9 +74,9 @@ def run_iris_baseline(cfg: dict) -> dict:
     hold_acc = float(np.mean(mlp.predict(X_hold_s) == y_hold))
     train_acc = float(np.mean(mlp.predict(X_train_s) == y_train))
     return {
-        "dataset": "sklearn.datasets.load_iris",
-        "features": list(iris.feature_names),
-        "classes": list(iris.target_names),
+        "dataset": source,
+        "features": feature_names,
+        "classes": target_names,
         "architecture": f"4→{cfg['iris']['hidden']}→3",
         "train_accuracy": train_acc,
         "holdout_accuracy": hold_acc,

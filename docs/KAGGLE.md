@@ -1,24 +1,51 @@
-# Optional Kaggle credentials
+# Kaggle credentials and private downloads
 
-The flower path can use the Kaggle `imsparsh/flowers-dataset` split when credentials already exist on the machine.
+Some sources used by this project are Kaggle-hosted and need a signed-in account.
 
 ## Required local file
 
 - Path: `~/.kaggle/kaggle.json`
 - Mode must be `600` (`-rw-------`)
-- This file must **never** be copied into the repository
+- Never copy this file into the repository
 
-## If the file is missing
+## Create the token
 
-The runner skips Kaggle and trains from the public TensorFlow tarball:
+1. Sign in at https://www.kaggle.com
+2. Account → Create New API Token
+3. Move the downloaded file:
 
-https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz
+```bash
+mkdir -p ~/.kaggle
+mv ~/Downloads/kaggle.json ~/.kaggle/kaggle.json
+chmod 600 ~/.kaggle/kaggle.json
+```
 
-## How to add credentials later
+## What the token unlocks
 
-1. Sign in at https://www.kaggle.com and create an API token.
-2. Save the downloaded JSON as `~/.kaggle/kaggle.json`.
-3. Run `chmod 600 ~/.kaggle/kaggle.json`.
-4. Re-run `./setup_flowers.sh`.
+| Source | URL | Extra step |
+|---|---|---|
+| Digit Recognizer | https://www.kaggle.com/competitions/digit-recognizer/data | Accept competition rules first |
+| Flowers dataset | https://www.kaggle.com/datasets/imsparsh/flowers-dataset | Dataset download |
+| Iris | https://www.kaggle.com/datasets/uciml/iris | Optional |
 
-Kaggle `test/` photos are unlabeled. Holdout accuracy always comes from a stratified split of labeled train images.
+Then:
+
+```bash
+./setup.sh
+.venv/bin/pip install -r requirements-flowers.txt
+./download-data.sh
+```
+
+## If you do not want to use the API
+
+Download the same files manually from the URLs above and place them as described in `docs/DATA.md`.
+
+## If credentials are missing
+
+`./download-data.sh` still fetches the public mirrors:
+
+- Digit Recognizer `train.csv` from the public GitHub mirror
+- TensorFlow `flower_photos.tgz`
+- UCI Iris
+
+The flower runner prefers `data/kaggle_flowers/train/` when that folder exists. Otherwise it trains on `data/flower_photos/`.
